@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom"
 import { AuthProvider } from "./context/AuthContext"
 import PublicRoute from "./components/PublicRoute"
 import PrivateRoute from "./components/PrivateRoute"
+import Layout from "./components/Layout"
 
 import Landing from "./pages/Landing"
 import Login from "./pages/Login"
@@ -9,7 +10,12 @@ import Register from "./pages/Register"
 import RequestResetPassword from "./pages/RequestResetPassword"
 import ResetPassword from "./pages/ResetPassword"
 import FirebaseActionHandler from "./components/FirebaseActionHandler"
-import BemVindo from "./pages/BemVindo"
+
+import Perfil from "./pages/Perfil"
+import EditarPerfil from "./pages/EditarPerfil"
+import ChangePassword from "./pages/ChangePassword"
+
+const L = (Page) => <Layout><Page /></Layout>
 
 export default function App() {
     return (
@@ -25,9 +31,11 @@ export default function App() {
                         <Route path="/reset-password" element={<RequestResetPassword />} />
                         <Route path="/reset-password/confirm" element={<ResetPassword />} />
                     </Route>
-
                     <Route element={<PrivateRoute />}>
-                        <Route path="/dashboard" element={<BemVindo />} />
+                        <Route path="/dashboard" element={L(Perfil)} />
+                        <Route path="/dashboard/change-password" element={L(ChangePassword)} />
+                        <Route path="/perfil" element={L(Perfil)} />
+                        <Route path="/perfil/editar" element={L(EditarPerfil)} />
                     </Route>
 
                     <Route path="*" element={<Navigate to="/" replace />} />
