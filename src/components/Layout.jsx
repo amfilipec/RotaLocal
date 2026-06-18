@@ -10,6 +10,7 @@ const Icon = ({ d }) => (
   </svg>
 )
 const icons = {
+  list: <><path d="M8 6h13" /><path d="M8 12h13" /><path d="M8 18h13" /><circle cx="3.5" cy="6" r="1" /><circle cx="3.5" cy="12" r="1" /><circle cx="3.5" cy="18" r="1" /></>,
   user: <><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 4-6 8-6s8 2 8 6" /></>,
 }
 
@@ -37,10 +38,12 @@ export default function Layout({ children }) {
   }
 
   const navItems = [
+    { to: "/os-meus-percursos", label: "Os Meus Percursos", icon: icons.list },
     { to: "/perfil", label: "Perfil", icon: icons.user },
   ]
 
-  const isActive = (to) => location.pathname === to
+  const isActive = (to) => location.pathname === to ||
+    (to === "/os-meus-percursos" && location.pathname === "/dashboard")
 
   return (
     <div className="app-shell">
@@ -77,6 +80,10 @@ export default function Layout({ children }) {
       <main className="app-main">{children}</main>
 
       <nav className="bottom-nav">
+        <Link to="/os-meus-percursos" className={`bottom-nav-item${isActive("/os-meus-percursos") ? " active" : ""}`}>
+          <Icon d={icons.list} /> Os Meus
+        </Link>
+        <div className="bottom-nav-fab"><Link to="/percurso/novo">+</Link></div>
         <Link to="/perfil" className={`bottom-nav-item${isActive("/perfil") ? " active" : ""}`}>
           <Icon d={icons.user} /> Perfil
         </Link>

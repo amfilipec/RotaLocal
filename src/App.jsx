@@ -14,6 +14,8 @@ import FirebaseActionHandler from "./components/FirebaseActionHandler"
 import Perfil from "./pages/Perfil"
 import EditarPerfil from "./pages/EditarPerfil"
 import ChangePassword from "./pages/ChangePassword"
+import NovoPercurso from "./pages/NovoPercurso"
+import OsMeusPercursos from "./pages/OsMeusPercursos"
 
 const L = (Page) => <Layout><Page /></Layout>
 
@@ -31,11 +33,15 @@ export default function App() {
                         <Route path="/reset-password" element={<RequestResetPassword />} />
                         <Route path="/reset-password/confirm" element={<ResetPassword />} />
                     </Route>
+
                     <Route element={<PrivateRoute />}>
-                        <Route path="/dashboard" element={L(Perfil)} />
+                        <Route path="/dashboard" element={L(OsMeusPercursos)} />
                         <Route path="/dashboard/change-password" element={L(ChangePassword)} />
                         <Route path="/perfil" element={L(Perfil)} />
                         <Route path="/perfil/editar" element={L(EditarPerfil)} />
+
+                        <Route path="/os-meus-percursos" element={L(OsMeusPercursos)} />
+                        <Route path="/percurso/novo" element={L(NovoPercurso)} />
                     </Route>
 
                     <Route path="*" element={<Navigate to="/" replace />} />
