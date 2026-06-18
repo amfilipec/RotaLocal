@@ -588,6 +588,98 @@ body {
   padding-top: 4px;
 }
 
+.detalhe-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.detalhe-card {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.detalhe-hero {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.detalhe-emoji {
+  font-size: 3rem;
+  line-height: 1;
+}
+
+.detalhe-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.detalhe-stat {
+  background: var(--cream);
+  border-radius: var(--r-sm);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.detalhe-stat-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+
+.detalhe-stat strong {
+  font-size: 0.95rem;
+  color: var(--ink);
+}
+
+.detalhe-descricao {
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+}
+
+.detalhe-section-title {
+  font-family: "Fraunces", serif;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--pine);
+  margin: 0 0 10px;
+}
+
+.detalhe-descricao p {
+  color: var(--muted);
+  line-height: 1.65;
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.detalhe-reviews-placeholder {
+  min-height: 120px;
+}
+
+.percurso-nome-link {
+  text-decoration: none;
+  color: inherit;
+}
+
+.percurso-nome-link:hover .percurso-nome {
+  color: var(--amber);
+}
+
+@media (max-width: 760px) {
+  .detalhe-stats {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
 .table-wrap {
   background: var(--paper);
   border: 1px solid var(--line);

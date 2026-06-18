@@ -71,7 +71,9 @@ export default function OsMeusPercursos() {
                 </div>
               </div>
 
-              <h3 className="percurso-nome">{p.nome}</h3>
+              <Link to={`/percurso/${p.id}`} className="percurso-nome-link">
+                <h3 className="percurso-nome">{p.nome}</h3>
+              </Link>
 
               <div className="percurso-stats">
                 <span>📍 {p.localizacao}</span>
