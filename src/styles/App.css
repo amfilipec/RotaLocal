@@ -494,6 +494,100 @@ body {
   }
 }
 
+.percursos-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
+}
+
+.percurso-card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  padding: 22px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: transform .18s, box-shadow .18s;
+}
+
+.percurso-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+
+.percurso-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.percurso-emoji {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.percurso-badges {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  letter-spacing: .02em;
+}
+
+.badge-tipo {
+  background: var(--cream-2);
+  color: var(--ink);
+}
+
+.badge-facil {
+  background: #e3f3e8;
+  color: #2a7a4b;
+}
+
+.badge-moderado {
+  background: #fef3e2;
+  color: #b96d10;
+}
+
+.badge-dificil {
+  background: #fbe7e3;
+  color: var(--clay);
+}
+
+.percurso-nome {
+  font-family: "Fraunces", serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--pine);
+  margin: 0;
+  line-height: 1.25;
+}
+
+.percurso-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.percurso-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 4px;
+}
+
 .table-wrap {
   background: var(--paper);
   border: 1px solid var(--line);
