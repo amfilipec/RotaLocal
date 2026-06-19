@@ -1,7 +1,7 @@
 import { db } from "../firebase/firebase"
 import {
-  doc, getDoc, getDocs, collection, addDoc, updateDoc, deleteDoc,
-  query, where, serverTimestamp,
+  collection, doc, addDoc, getDoc, getDocs, updateDoc, deleteDoc,
+  query, where, orderBy, serverTimestamp,
 } from "firebase/firestore"
 
 export async function getUtilizador(uid) {
@@ -37,6 +37,11 @@ export async function getPercurso(id) {
   return snap.exists() ? { id: snap.id, ...snap.data() } : null
 }
 
+export async function getTodosPercursos() {
+  const snap = await getDocs(query(collection(db, "percursos"), orderBy("criadoEm", "desc")))
+  return snap.docs.map(d => ({ id: d.id, ...d.data() }))
+}
+
 export async function getPercursosDoUtilizador(uid) {
   const snap = await getDocs(query(collection(db, "percursos"), where("autorUid", "==", uid)))
   return snap.docs.map(d => ({ id: d.id, ...d.data() }))
@@ -56,4 +61,19 @@ export async function eliminarPercurso(id) {
 export async function contarPercursos(uid) {
   const percs = await getPercursosDoUtilizador(uid)
   return percs.length
+}
+
+export async function criarInteracao(percursoId, dados) {
+  const ref = await addDoc(collection(db, "percursos", percursoId, "interacoes"), {
+    ...dados,
+    criadoEm: serverTimestamp(),
+  })
+  return ref.id
+}
+
+export async function getInteracoes(percursoId) {
+  const snap = await getDocs(
+    query(collection(db, "percursos", percursoId, "interacoes"), orderBy("criadoEm", "desc"))
+  )
+  return snap.docs.map(d => ({ id: d.id, ...d.data() }))
 }

@@ -6,28 +6,26 @@ import PercursoForm from "../components/PercursoForm"
 
 export default function EditarPercurso() {
   const { id } = useParams()
-  const { user, isAdmin } = useAuth()
+  const { user } = useAuth()
   const navigate = useNavigate()
   const [percurso, setPercurso] = useState(null)
   const [loading, setLoading] = useState(true)
   const [erro, setErro] = useState(null)
 
-  useEffect(() => {
-    carregar()
-  }, [id])
+  useEffect(() => { carregar() }, [id])
 
   async function carregar() {
     setLoading(true)
     const p = await getPercurso(id)
     if (!p) { setErro("Percurso não encontrado."); setLoading(false); return }
-    if (p.autorUid !== user.uid && !isAdmin) { setErro("Não tens permissão para editar este percurso."); setLoading(false); return }
+    if (p.autorUid !== user.uid) { setErro("Não tens permissão para editar este percurso."); setLoading(false); return }
     setPercurso(p)
     setLoading(false)
   }
 
   async function handleSubmit(form) {
     await atualizarPercurso(id, form)
-    navigate("/os-meus-percursos")
+    navigate("/dashboard")
   }
 
   if (loading) return <div className="empty">A carregar...</div>

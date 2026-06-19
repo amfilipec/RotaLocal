@@ -16,8 +16,9 @@ import EditarPerfil from "./pages/EditarPerfil"
 import ChangePassword from "./pages/ChangePassword"
 import NovoPercurso from "./pages/NovoPercurso"
 import EditarPercurso from "./pages/EditarPercurso"
-import PercursoDetalhe from "./pages/PercursoDetalhe"
+import VerPercurso from "./pages/VerPercurso"
 import OsMeusPercursos from "./pages/OsMeusPercursos"
+import Explorar from "./pages/Explorar"
 
 const L = (Page) => <Layout><Page /></Layout>
 
@@ -37,14 +38,14 @@ export default function App() {
                     </Route>
 
                     <Route element={<PrivateRoute />}>
-                        <Route path="/dashboard" element={L(OsMeusPercursos)} />
+                        <Route path="/dashboard" element={L(Explorar)} />
                         <Route path="/dashboard/change-password" element={L(ChangePassword)} />
                         <Route path="/perfil" element={L(Perfil)} />
                         <Route path="/perfil/editar" element={L(EditarPerfil)} />
 
                         <Route path="/os-meus-percursos" element={L(OsMeusPercursos)} />
                         <Route path="/percurso/novo" element={L(NovoPercurso)} />
-                        <Route path="/percurso/:id" element={L(PercursoDetalhe)} />
+                        <Route path="/percurso/:id" element={L(VerPercurso)} />
                         <Route path="/percurso/:id/editar" element={L(EditarPercurso)} />
                     </Route>
 

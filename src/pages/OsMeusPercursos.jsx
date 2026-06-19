@@ -1,27 +1,11 @@
 import { useState, useEffect } from "react"
-import { Link, useNavigate } from "react-router-dom"
+import { Link } from "react-router-dom"
 import { useAuth } from "../context/AuthContext"
 import { getPercursosDoUtilizador, eliminarPercurso } from "../lib/db"
-
-const TIPO_EMOJI = {
-  "Trilho pedestre": "🥾",
-  "Rota de bicicleta": "🚴",
-  "BTT": "🚵",
-  "Passeio urbano": "🏙️",
-  "Corrida": "🏃",
-  "Caminhada na natureza": "🌿",
-  "Outro": "🗺️",
-}
-
-const DIFICULDADE_COR = {
-  "Fácil": "badge-facil",
-  "Moderado": "badge-moderado",
-  "Difícil": "badge-dificil",
-}
+import { imagemPercurso, onImgError } from "../lib/imagens"
 
 export default function OsMeusPercursos() {
   const { user } = useAuth()
-  const navigate = useNavigate()
   const [percursos, setPercursos] = useState([])
   const [loading, setLoading] = useState(true)
 
@@ -33,10 +17,10 @@ export default function OsMeusPercursos() {
     setLoading(false)
   }
 
-  async function handleEliminar(id) {
+  async function handleEliminar(e, id) {
+    e.preventDefault(); e.stopPropagation()
     if (!window.confirm("Eliminar este percurso?")) return
-    await eliminarPercurso(id)
-    carregar()
+    await eliminarPercurso(id); carregar()
   }
 
   return (
@@ -54,37 +38,29 @@ export default function OsMeusPercursos() {
       {loading ? (
         <div className="empty">A carregar...</div>
       ) : percursos.length === 0 ? (
-        <div className="empty">
-          <span className="empty-emoji">🗺️</span>
-          <p>Ainda não publicaste nenhum percurso.</p>
+        <div className="empty"><span className="empty-emoji">🗺️</span><p>Ainda não publicaste nenhum percurso.</p>
           <Link to="/percurso/novo" className="btn btn-primary" style={{ marginTop: 16 }}>Publicar o primeiro</Link>
         </div>
       ) : (
-        <div className="percursos-grid">
+        <div className="card-grid">
           {percursos.map(p => (
-            <div key={p.id} className="percurso-card">
-              <div className="percurso-card-top">
-                <span className="percurso-emoji">{TIPO_EMOJI[p.tipo] ?? "🗺️"}</span>
-                <div className="percurso-badges">
-                  <span className="badge badge-tipo">{p.tipo}</span>
-                  <span className={`badge ${DIFICULDADE_COR[p.dificuldade] ?? ""}`}>{p.dificuldade}</span>
-                </div>
-              </div>
-
-              <Link to={`/percurso/${p.id}`} className="percurso-nome-link">
-                <h3 className="percurso-nome">{p.nome}</h3>
+            <div className="trail-card" key={p.id}>
+              <Link to={`/percurso/${p.id}`} className="trail-card-img">
+                <img src={imagemPercurso(p)} alt={p.nome} loading="lazy" onError={onImgError} />
+                <span className="trail-type-tag">{p.tipo}</span>
               </Link>
-
-              <div className="percurso-stats">
-                <span>📍 {p.localizacao}</span>
-                <span>📏 {Number(p.distancia).toFixed(1)} km</span>
-                <span>⏱ {p.duracao} min</span>
-                <span>{p.gratuito ? "🆓 Gratuito" : "💰 Pago"}</span>
-              </div>
-
-              <div className="percurso-actions">
-                <button className="btn btn-secondary btn-sm" onClick={() => navigate(`/percurso/${p.id}/editar`)}>Editar</button>
-                <button className="btn btn-danger btn-sm" onClick={() => handleEliminar(p.id)}>Eliminar</button>
+              <div className="trail-card-body">
+                <h3 className="trail-card-title">{p.nome}</h3>
+                <p className="trail-card-loc">📍 {p.localizacao}</p>
+                <div className="trail-stats">
+                  <div className="trail-stat"><div className="v">{Number(p.distancia).toFixed(1)}</div><div className="l">km</div></div>
+                  <div className="trail-stat"><div className="v">{p.duracao}</div><div className="l">min</div></div>
+                  <div className="trail-stat"><div className="v">{p.gratuito ? "Grátis" : "Pago"}</div><div className="l">acesso</div></div>
+                </div>
+                <div className="trail-card-foot" style={{ gap: 8 }}>
+                  <Link className="btn btn-secondary btn-sm" to={`/percurso/${p.id}/editar`}>Editar</Link>
+                  <button className="btn btn-danger btn-sm" onClick={(e) => handleEliminar(e, p.id)}>Eliminar</button>
+                </div>
               </div>
             </div>
           ))}

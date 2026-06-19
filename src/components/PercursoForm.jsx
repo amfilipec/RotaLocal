@@ -4,7 +4,7 @@ import { validarPercurso, TIPOS_PERCURSO, DIFICULDADES } from "../lib/validation
 export default function PercursoForm({ inicial, onSubmit, submitLabel = "Guardar", onCancel }) {
   const [form, setForm] = useState({
     nome: "", descricao: "", localizacao: "", tipo: TIPOS_PERCURSO[0],
-    dificuldade: DIFICULDADES[0], distancia: "", duracao: "", gratuito: true,
+    dificuldade: DIFICULDADES[0], distancia: "", duracao: "", gratuito: true, imagem: "",
     ...inicial,
   })
   const [erros, setErros] = useState({})
@@ -21,11 +21,8 @@ export default function PercursoForm({ inicial, onSubmit, submitLabel = "Guardar
     setErros(v)
     if (Object.keys(v).length > 0) return
     setSubmitting(true)
-    try {
-      await onSubmit(form)
-    } finally {
-      setSubmitting(false)
-    }
+    try { await onSubmit(form) }
+    finally { setSubmitting(false) }
   }
 
   return (
@@ -74,6 +71,11 @@ export default function PercursoForm({ inicial, onSubmit, submitLabel = "Guardar
           <label>Duração estimada (minutos) *</label>
           <input name="duracao" type="number" min="1" className={erros.duracao ? "error" : ""} value={form.duracao} onChange={change} placeholder="90" />
           {erros.duracao && <span className="field-error">{erros.duracao}</span>}
+        </div>
+
+        <div className="form-field full">
+          <label>URL da imagem (opcional)</label>
+          <input name="imagem" value={form.imagem} onChange={change} placeholder="https://..." />
         </div>
 
         <div className="form-field full" style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
