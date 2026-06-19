@@ -1,8 +1,9 @@
 import { db } from "../firebase/firebase"
 import {
   collection, doc, addDoc, getDoc, getDocs, updateDoc, deleteDoc,
-  query, where, orderBy, serverTimestamp,
+  query, where, orderBy, serverTimestamp, arrayUnion, arrayRemove, collectionGroup,
 } from "firebase/firestore"
+
 
 export async function getUtilizador(uid) {
   const snap = await getDoc(doc(db, "users", uid))
@@ -76,4 +77,34 @@ export async function getInteracoes(percursoId) {
     query(collection(db, "percursos", percursoId, "interacoes"), orderBy("criadoEm", "desc"))
   )
   return snap.docs.map(d => ({ id: d.id, ...d.data() }))
+}
+
+export async function getAvaliacoesResumo() {
+  const resumo = {}
+  try {
+    const snap = await getDocs(collectionGroup(db, "interacoes"))
+    snap.docs.forEach(d => {
+      const pid = d.ref.parent.parent?.id
+      const cls = Number(d.data().classificacao)
+      if (!pid || !cls) return
+      if (!resumo[pid]) resumo[pid] = { soma: 0, total: 0 }
+      resumo[pid].soma += cls
+      resumo[pid].total += 1
+    })
+  } catch {
+    return {}
+  }
+  const final = {}
+  Object.entries(resumo).forEach(([pid, { soma, total }]) => {
+    final[pid] = { media: soma / total, total }
+  })
+  return final
+}
+
+export async function adicionarFavorito(uid, percursoId) {
+  await updateDoc(doc(db, "users", uid), { favoritos: arrayUnion(percursoId) })
+}
+
+export async function removerFavorito(uid, percursoId) {
+  await updateDoc(doc(db, "users", uid), { favoritos: arrayRemove(percursoId) })
 }

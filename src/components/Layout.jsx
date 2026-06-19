@@ -12,6 +12,7 @@ const Icon = ({ d }) => (
 const icons = {
   home: <><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /><polyline points="9 22 9 12 15 12 15 22" /></>,
   list: <><path d="M8 6h13" /><path d="M8 12h13" /><path d="M8 18h13" /><circle cx="3.5" cy="6" r="1" /><circle cx="3.5" cy="12" r="1" /><circle cx="3.5" cy="18" r="1" /></>,
+  star: <><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" /></>,
   user: <><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 4-6 8-6s8 2 8 6" /></>,
 }
 
@@ -41,6 +42,7 @@ export default function Layout({ children }) {
   const navItems = [
     { to: "/dashboard", label: "Explorar", icon: icons.home },
     { to: "/os-meus-percursos", label: "Os Meus", icon: icons.list },
+    { to: "/favoritos", label: "Favoritos", icon: icons.star },
     { to: "/perfil", label: "Perfil", icon: icons.user },
   ]
 
@@ -88,6 +90,9 @@ export default function Layout({ children }) {
           <Icon d={icons.list} /><span>Os Meus</span>
         </Link>
         <div className="bottom-nav-fab"><Link to="/percurso/novo">+</Link></div>
+        <Link to="/favoritos" className={`bottom-nav-item${isActive("/favoritos") ? " active" : ""}`}>
+          <Icon d={icons.star} /><span>Favoritos</span>
+        </Link>
         <Link to="/perfil" className={`bottom-nav-item${isActive("/perfil") ? " active" : ""}`}>
           <Icon d={icons.user} /><span>Perfil</span>
         </Link>

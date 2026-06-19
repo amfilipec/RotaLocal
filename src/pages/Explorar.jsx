@@ -1,14 +1,16 @@
 import { useState, useEffect, useMemo } from "react"
 import { Link } from "react-router-dom"
 import { useAuth } from "../context/AuthContext"
-import { getTodosPercursos, getTodosUtilizadores } from "../lib/db"
+import { getTodosPercursos, getTodosUtilizadores, adicionarFavorito, removerFavorito, getAvaliacoesResumo } from "../lib/db"
 import { TIPOS_PERCURSO } from "../lib/validation"
 import { imagemPercurso, onImgError } from "../lib/imagens"
+import Rating from "../components/Rating"
 
 export default function Explorar() {
-  const { userProfile } = useAuth()
+  const { user, userProfile, refreshProfile } = useAuth()
   const [percursos, setPercursos] = useState([])
   const [autores, setAutores] = useState({})
+  const [avaliacoes, setAvaliacoes] = useState({})
   const [loading, setLoading] = useState(true)
 
   const [texto, setTexto] = useState("")
@@ -23,9 +25,18 @@ export default function Explorar() {
 
   async function carregar() {
     setLoading(true)
-    const [percs, users] = await Promise.all([getTodosPercursos(), getTodosUtilizadores()])
+    const [percs, users, aval] = await Promise.all([getTodosPercursos(), getTodosUtilizadores(), getAvaliacoesResumo()])
     const mapa = {}; users.forEach(u => { mapa[u.uid] = u })
-    setAutores(mapa); setPercursos(percs); setLoading(false)
+    setAutores(mapa); setAvaliacoes(aval); setPercursos(percs); setLoading(false)
+  }
+
+  const favoritos = userProfile?.favoritos || []
+
+  async function toggleFav(e, percursoId) {
+    e.preventDefault(); e.stopPropagation()
+    if (favoritos.includes(percursoId)) await removerFavorito(user.uid, percursoId)
+    else await adicionarFavorito(user.uid, percursoId)
+    await refreshProfile()
   }
 
   const filtrados = useMemo(() => {
@@ -46,8 +57,9 @@ export default function Explorar() {
     if (ordenar === "nome") arr.sort((a, b) => a.nome.localeCompare(b.nome))
     else if (ordenar === "distancia") arr.sort((a, b) => a.distancia - b.distancia)
     else if (ordenar === "duracao") arr.sort((a, b) => a.duracao - b.duracao)
+    else if (ordenar === "avaliacao") arr.sort((a, b) => (avaliacoes[b.id]?.media || 0) - (avaliacoes[a.id]?.media || 0))
     return arr
-  }, [filtrados, ordenar])
+  }, [filtrados, ordenar, avaliacoes])
 
   return (
     <>
@@ -92,6 +104,7 @@ export default function Explorar() {
           <label>Ordenar por</label>
           <select value={ordenar} onChange={e => setOrdenar(e.target.value)}>
             <option value="">Mais recentes</option>
+            <option value="avaliacao">Melhor avaliação</option>
             <option value="nome">Nome (A–Z)</option>
             <option value="distancia">Distância</option>
             <option value="duracao">Duração</option>
@@ -107,16 +120,23 @@ export default function Explorar() {
         <div className="card-grid">
           {ordenados.map(p => {
             const autor = autores[p.autorUid]
+            const isFav = favoritos.includes(p.id)
             const inicial = (autor?.primeiroNome?.[0] || "?").toUpperCase()
             return (
               <Link to={`/percurso/${p.id}`} className="trail-card" key={p.id}>
                 <div className="trail-card-img">
                   <img src={imagemPercurso(p)} alt={p.nome} loading="lazy" onError={onImgError} />
                   <span className="trail-type-tag">{p.tipo}</span>
+                  <button className="trail-fav" onClick={(e) => toggleFav(e, p.id)} title="Favorito">
+                    {isFav ? "⭐" : "☆"}
+                  </button>
                 </div>
                 <div className="trail-card-body">
                   <h3 className="trail-card-title">{p.nome}</h3>
                   <p className="trail-card-loc">📍 {p.localizacao}</p>
+                  <div className="trail-rating-row">
+                    <Rating media={avaliacoes[p.id]?.media} total={avaliacoes[p.id]?.total} size="sm" />
+                  </div>
                   <div className="trail-stats">
                     <div className="trail-stat"><div className="v">{Number(p.distancia).toFixed(1)}</div><div className="l">km</div></div>
                     <div className="trail-stat"><div className="v">{p.duracao}</div><div className="l">min</div></div>
