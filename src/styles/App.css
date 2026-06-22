@@ -515,6 +515,13 @@ body {
   font-size: 0.75rem;
 }
 
+.trail-author-email {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--muted);
+  opacity: 0.75;
+}
+
 .diff-pill {
   padding: 4px 11px;
   border-radius: 999px;

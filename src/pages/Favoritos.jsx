@@ -65,7 +65,13 @@ export default function Favoritos() {
                     <div className="trail-stat"><div className="v">{p.gratuito ? "Grátis" : "Pago"}</div><div className="l">acesso</div></div>
                   </div>
                   <div className="trail-card-foot">
-                    <span className="trail-author"><span className="avatar">{inicial}</span>{autor ? `${autor.primeiroNome} ${autor.apelido}` : "—"}</span>
+                    <span className="trail-author">
+                      <span className="avatar">{inicial}</span>
+                      <span>
+                        <span>{autor ? `${autor.primeiroNome} ${autor.apelido}` : "—"}</span>
+                        {autor?.email && <span className="trail-author-email">{autor.email}</span>}
+                      </span>
+                    </span>
                     <span className={`diff-pill diff-${p.dificuldade}`}>{p.dificuldade}</span>
                   </div>
                 </div>

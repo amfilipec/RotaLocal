@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from "react"
-import { useNavigate } from "react-router-dom"
+import { useNavigate, Link } from "react-router-dom"
 import { useAuth } from "../context/AuthContext"
 import { getTodosUtilizadores, eliminarUtilizador, definirAdmin, contarPercursos } from "../lib/db"
 import { useSort } from "../lib/useSort"
@@ -99,6 +99,7 @@ export default function Utilizadores() {
                     </span>
                   </td>
                   <td data-label="Ações" style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                    <Link className="btn btn-secondary btn-sm" to={`/perfil/${u.uid}`}>Ver perfil</Link>
                     <button className="btn btn-secondary btn-sm" onClick={() => handleAdmin(u)}>
                       {u.isAdmin ? "Remover admin" : "Tornar admin"}
                     </button>

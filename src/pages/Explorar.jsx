@@ -145,7 +145,10 @@ export default function Explorar() {
                   <div className="trail-card-foot">
                     <span className="trail-author">
                       <span className="avatar">{inicial}</span>
-                      {autor ? `${autor.primeiroNome} ${autor.apelido}` : "—"}
+                      <span>
+                        <span>{autor ? `${autor.primeiroNome} ${autor.apelido}` : "—"}</span>
+                        {autor?.email && <span className="trail-author-email">{autor.email}</span>}
+                      </span>
                     </span>
                     <span className={`diff-pill diff-${p.dificuldade}`}>{p.dificuldade}</span>
                   </div>

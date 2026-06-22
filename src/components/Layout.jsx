@@ -64,7 +64,7 @@ export default function Layout({ children }) {
           ))}
         </nav>
         <div className="app-header-right">
-          <span className="app-greeting">Olá, <strong>{userProfile?.primeiroNome || ""}</strong></span>
+          <span className="app-greeting">Olá, <strong>{userProfile ? `${userProfile.primeiroNome} ${userProfile.apelido}` : ""}</strong></span>
           <div className="menu-wrap" ref={menuRef}>
             <button className="menu-btn" onClick={() => setMenuOpen(o => !o)}>
               <div className="avatar">{inicial}</div>
