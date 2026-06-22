@@ -4,7 +4,6 @@ import {
   query, where, orderBy, serverTimestamp, arrayUnion, arrayRemove, collectionGroup,
 } from "firebase/firestore"
 
-
 export async function getUtilizador(uid) {
   const snap = await getDoc(doc(db, "users", uid))
   return snap.exists() ? { id: snap.id, ...snap.data() } : null
@@ -19,7 +18,13 @@ export async function atualizarUtilizador(uid, dados) {
   await updateDoc(doc(db, "users", uid), dados)
 }
 
+export async function definirAdmin(uid, isAdmin) {
+  await updateDoc(doc(db, "users", uid), { isAdmin })
+}
+
 export async function eliminarUtilizador(uid) {
+  const percs = await getPercursosDoUtilizador(uid)
+  await Promise.all(percs.map(p => deleteDoc(doc(db, "percursos", p.id))))
   await deleteDoc(doc(db, "users", uid))
 }
 
@@ -63,7 +68,6 @@ export async function contarPercursos(uid) {
   const percs = await getPercursosDoUtilizador(uid)
   return percs.length
 }
-
 export async function criarInteracao(percursoId, dados) {
   const ref = await addDoc(collection(db, "percursos", percursoId, "interacoes"), {
     ...dados,

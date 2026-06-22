@@ -14,10 +14,11 @@ const icons = {
   list: <><path d="M8 6h13" /><path d="M8 12h13" /><path d="M8 18h13" /><circle cx="3.5" cy="6" r="1" /><circle cx="3.5" cy="12" r="1" /><circle cx="3.5" cy="18" r="1" /></>,
   star: <><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" /></>,
   user: <><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 4-6 8-6s8 2 8 6" /></>,
+  users: <><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></>,
 }
 
 export default function Layout({ children }) {
-  const { user, userProfile, logout } = useAuth()
+  const { user, userProfile, isAdmin, logout } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
   const [menuOpen, setMenuOpen] = useState(false)
@@ -44,6 +45,7 @@ export default function Layout({ children }) {
     { to: "/os-meus-percursos", label: "Os Meus", icon: icons.list },
     { to: "/favoritos", label: "Favoritos", icon: icons.star },
     { to: "/perfil", label: "Perfil", icon: icons.user },
+    ...(isAdmin ? [{ to: "/utilizadores", label: "Utilizadores", icon: icons.users }] : []),
   ]
 
   const isActive = (to) => location.pathname === to
