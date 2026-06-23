@@ -105,6 +105,21 @@ export async function getAvaliacoesResumo() {
   return final
 }
 
+export async function criarPostComunidade(percursoId, dados) {
+  const ref = await addDoc(collection(db, "percursos", percursoId, "comunidade"), {
+    ...dados,
+    criadoEm: serverTimestamp(),
+  })
+  return ref.id
+}
+
+export async function getPostsComunidade(percursoId) {
+  const snap = await getDocs(
+    query(collection(db, "percursos", percursoId, "comunidade"), orderBy("criadoEm", "desc"))
+  )
+  return snap.docs.map(d => ({ id: d.id, ...d.data() }))
+}
+
 export async function adicionarFavorito(uid, percursoId) {
   await updateDoc(doc(db, "users", uid), { favoritos: arrayUnion(percursoId) })
 }

@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react"
 import { Link, useParams } from "react-router-dom"
 import { useAuth } from "../context/AuthContext"
-import { getPercurso, getInteracoes, criarInteracao } from "../lib/db"
+import { getPercurso, getInteracoes, criarInteracao, getPostsComunidade, criarPostComunidade } from "../lib/db"
 import { validarInteracao } from "../lib/validation"
 import { imagemPercurso, onImgError } from "../lib/imagens"
 import Rating from "../components/Rating"
@@ -28,6 +28,11 @@ export default function VerPercurso() {
   const [erro, setErro] = useState(null)
   const [sucesso, setSucesso] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [tab, setTab] = useState("avaliacoes")
+  const [postsComunidade, setPostsComunidade] = useState([])
+  const [postConteudo, setPostConteudo] = useState("")
+  const [postErro, setPostErro] = useState(null)
+  const [postSucesso, setPostSucesso] = useState(null)
 
   useEffect(() => { carregar() }, [id])
 
@@ -35,7 +40,11 @@ export default function VerPercurso() {
     setLoading(true)
     const p = await getPercurso(id)
     setPercurso(p)
-    if (p) setInteracoes(await getInteracoes(id))
+    if (p) {
+      const [ints, posts] = await Promise.all([getInteracoes(id), getPostsComunidade(id)])
+      setInteracoes(ints)
+      setPostsComunidade(posts)
+    }
     setLoading(false)
   }
 
@@ -51,6 +60,21 @@ export default function VerPercurso() {
   const interacoesVisiveis = isAutor
     ? interacoes
     : interacoes.filter(i => i.autorUid === user.uid)
+
+  async function enviarPost(e) {
+    e.preventDefault()
+    setPostErro(null); setPostSucesso(null)
+    if (!postConteudo.trim()) { setPostErro("O post não pode estar vazio."); return }
+    await criarPostComunidade(id, {
+      conteudo: postConteudo.trim(),
+      autorUid: user.uid,
+      autorNome: `${userProfile.primeiroNome} ${userProfile.apelido}`,
+      autorEmail: userProfile.email,
+    })
+    setPostConteudo("")
+    setPostSucesso("Post publicado!")
+    carregar()
+  }
 
   async function enviarInteracao(e) {
     e.preventDefault()
@@ -105,45 +129,80 @@ export default function VerPercurso() {
         </div>
 
         <div className="card">
-          <h3 style={{ marginTop: 0 }}>
-            {isAutor ? "Avaliações recebidas" : "Deixar comentário / avaliação"}
-          </h3>
+          <div className="tabs">
+            <button className={`tab-btn${tab === "avaliacoes" ? " active" : ""}`} onClick={() => setTab("avaliacoes")}>
+              Avaliações {totalAval > 0 && <span className="tab-count">{totalAval}</span>}
+            </button>
+            <button className={`tab-btn${tab === "comunidade" ? " active" : ""}`} onClick={() => setTab("comunidade")}>
+              Comunidade {postsComunidade.length > 0 && <span className="tab-count">{postsComunidade.length}</span>}
+            </button>
+          </div>
 
-          {!isAutor && (
-            <form onSubmit={enviarInteracao} style={{ marginBottom: 18 }}>
-              {erro && <div className="alert alert-error">{erro}</div>}
-              {sucesso && <div className="alert alert-success">{sucesso}</div>}
-              <div className="form-field" style={{ marginBottom: 12 }}>
-                <label>Classificação</label>
-                <select value={classificacao} onChange={e => setClassificacao(e.target.value)}>
-                  {[5, 4, 3, 2, 1].map(n => <option key={n} value={n}>{estrelas(n)} ({n})</option>)}
-                </select>
-              </div>
-              <div className="form-field">
-                <label>Comentário</label>
-                <textarea value={conteudo} onChange={e => setConteudo(e.target.value)}
-                  placeholder="Conta como foi a tua experiência neste percurso..." />
-              </div>
-              <button className="btn btn-primary btn-sm" type="submit" style={{ marginTop: 10 }}>Enviar</button>
-            </form>
+          {tab === "avaliacoes" && (
+            <>
+              {!isAutor && (
+                <form onSubmit={enviarInteracao} style={{ marginBottom: 18 }}>
+                  {erro && <div className="alert alert-error">{erro}</div>}
+                  {sucesso && <div className="alert alert-success">{sucesso}</div>}
+                  <div className="form-field" style={{ marginBottom: 12 }}>
+                    <label>Classificação</label>
+                    <select value={classificacao} onChange={e => setClassificacao(e.target.value)}>
+                      {[5, 4, 3, 2, 1].map(n => <option key={n} value={n}>{estrelas(n)} ({n})</option>)}
+                    </select>
+                  </div>
+                  <div className="form-field">
+                    <label>Comentário</label>
+                    <textarea value={conteudo} onChange={e => setConteudo(e.target.value)}
+                      placeholder="Conta como foi a tua experiência neste percurso..." />
+                  </div>
+                  <button className="btn btn-primary btn-sm" type="submit" style={{ marginTop: 10 }}>Enviar</button>
+                </form>
+              )}
+              {interacoesVisiveis.length === 0 ? (
+                <p className="muted" style={{ fontSize: "0.88rem" }}>
+                  {isAutor ? "Ainda não há avaliações sobre este percurso." : "Ainda não deixaste nenhuma avaliação."}
+                </p>
+              ) : (
+                interacoesVisiveis.map(i => (
+                  <div className="interaction" key={i.id}>
+                    <div className="interaction-meta">
+                      {formatarData(i.criadoEm)} · <strong>{i.autorNome}</strong> ({i.autorEmail})
+                    </div>
+                    {i.classificacao != null && (
+                      <div style={{ color: "#e8893a", marginBottom: 4 }}>{estrelas(i.classificacao)}</div>
+                    )}
+                    <div>{i.conteudo}</div>
+                  </div>
+                ))
+              )}
+            </>
           )}
 
-          {interacoesVisiveis.length === 0 ? (
-            <p className="muted" style={{ fontSize: "0.88rem" }}>
-              {isAutor ? "Ainda não há avaliações sobre este percurso." : "Ainda não deixaste nenhuma avaliação."}
-            </p>
-          ) : (
-            interacoesVisiveis.map(i => (
-              <div className="interaction" key={i.id}>
-                <div className="interaction-meta">
-                  {formatarData(i.criadoEm)} · <strong>{i.autorNome}</strong> ({i.autorEmail})
+          {tab === "comunidade" && (
+            <>
+              <form onSubmit={enviarPost} style={{ marginBottom: 18 }}>
+                {postErro && <div className="alert alert-error">{postErro}</div>}
+                {postSucesso && <div className="alert alert-success">{postSucesso}</div>}
+                <div className="form-field">
+                  <label>Partilha uma dica, pergunta ou experiência</label>
+                  <textarea value={postConteudo} onChange={e => setPostConteudo(e.target.value)}
+                    placeholder="Ex: Qual o melhor calçado para este percurso? Existe sítio para piquenique?" />
                 </div>
-                {i.classificacao != null && (
-                  <div style={{ color: "#e8893a", marginBottom: 4 }}>{estrelas(i.classificacao)}</div>
-                )}
-                <div>{i.conteudo}</div>
-              </div>
-            ))
+                <button className="btn btn-primary btn-sm" type="submit" style={{ marginTop: 10 }}>Publicar</button>
+              </form>
+              {postsComunidade.length === 0 ? (
+                <p className="muted" style={{ fontSize: "0.88rem" }}>Ainda não há posts na comunidade. Sê o primeiro!</p>
+              ) : (
+                postsComunidade.map(p => (
+                  <div className="interaction" key={p.id}>
+                    <div className="interaction-meta">
+                      {formatarData(p.criadoEm)} · <strong>{p.autorNome}</strong> ({p.autorEmail})
+                    </div>
+                    <div>{p.conteudo}</div>
+                  </div>
+                ))
+              )}
+            </>
           )}
         </div>
       </div>
