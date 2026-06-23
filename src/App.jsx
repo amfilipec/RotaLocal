@@ -21,6 +21,7 @@ import OsMeusPercursos from "./pages/OsMeusPercursos"
 import Explorar from "./pages/Explorar"
 import Favoritos from "./pages/Favoritos"
 import Utilizadores from "./pages/Utilizadores"
+import GerirComunidade from "./pages/GerirComunidade"
 
 const L = (Page) => <Layout><Page /></Layout>
 
@@ -43,11 +44,13 @@ export default function App() {
                         <Route path="/dashboard" element={L(Explorar)} />
                         <Route path="/dashboard/change-password" element={L(ChangePassword)} />
                         <Route path="/perfil" element={L(Perfil)} />
+                        <Route path="/perfil/:uid" element={L(Perfil)} />
                         <Route path="/perfil/editar" element={L(EditarPerfil)} />
 
                         <Route path="/os-meus-percursos" element={L(OsMeusPercursos)} />
                         <Route path="/favoritos" element={L(Favoritos)} />
                         <Route path="/utilizadores" element={L(Utilizadores)} />
+                        <Route path="/comunidade" element={L(GerirComunidade)} />
                         <Route path="/percurso/novo" element={L(NovoPercurso)} />
                         <Route path="/percurso/:id" element={L(VerPercurso)} />
                         <Route path="/percurso/:id/editar" element={L(EditarPercurso)} />

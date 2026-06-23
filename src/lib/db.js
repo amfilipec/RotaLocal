@@ -113,11 +113,38 @@ export async function criarPostComunidade(percursoId, dados) {
   return ref.id
 }
 
+export async function getTodosPostsComunidade() {
+  try {
+    const snap = await getDocs(collectionGroup(db, "comunidade"))
+    return snap.docs
+      .map(d => ({ id: d.id, percursoId: d.ref.parent.parent?.id, ...d.data() }))
+      .sort((a, b) => {
+        const ta = a.criadoEm?.toDate?.() ?? new Date(0)
+        const tb = b.criadoEm?.toDate?.() ?? new Date(0)
+        return tb - ta
+      })
+  } catch {
+    return []
+  }
+}
+
+export async function eliminarPostComunidade(percursoId, postId) {
+  await deleteDoc(doc(db, "percursos", percursoId, "comunidade", postId))
+}
+
+export async function editarPostComunidade(percursoId, postId, conteudo) {
+  await updateDoc(doc(db, "percursos", percursoId, "comunidade", postId), { conteudo })
+}
+
 export async function getPostsComunidade(percursoId) {
-  const snap = await getDocs(
-    query(collection(db, "percursos", percursoId, "comunidade"), orderBy("criadoEm", "desc"))
-  )
-  return snap.docs.map(d => ({ id: d.id, ...d.data() }))
+  const snap = await getDocs(collection(db, "percursos", percursoId, "comunidade"))
+  return snap.docs
+    .map(d => ({ id: d.id, ...d.data() }))
+    .sort((a, b) => {
+      const ta = a.criadoEm?.toDate?.() ?? new Date(0)
+      const tb = b.criadoEm?.toDate?.() ?? new Date(0)
+      return ta - tb
+    })
 }
 
 export async function adicionarFavorito(uid, percursoId) {

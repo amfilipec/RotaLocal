@@ -1,7 +1,9 @@
 import { useState, useEffect } from "react"
 import { Link, useParams } from "react-router-dom"
 import { useAuth } from "../context/AuthContext"
-import { getPercurso, getInteracoes, criarInteracao, getPostsComunidade, criarPostComunidade } from "../lib/db"
+import { getPercurso, getInteracoes, criarInteracao, criarPostComunidade, eliminarPostComunidade, editarPostComunidade } from "../lib/db"
+import { db } from "../firebase/firebase"
+import { collection, onSnapshot } from "firebase/firestore"
 import { validarInteracao } from "../lib/validation"
 import { imagemPercurso, onImgError } from "../lib/imagens"
 import Rating from "../components/Rating"
@@ -20,7 +22,7 @@ function estrelas(n) {
 
 export default function VerPercurso() {
   const { id } = useParams()
-  const { user, userProfile } = useAuth()
+  const { user, userProfile, isAdmin } = useAuth()
   const [percurso, setPercurso] = useState(null)
   const [interacoes, setInteracoes] = useState([])
   const [conteudo, setConteudo] = useState("")
@@ -33,18 +35,34 @@ export default function VerPercurso() {
   const [postConteudo, setPostConteudo] = useState("")
   const [postErro, setPostErro] = useState(null)
   const [postSucesso, setPostSucesso] = useState(null)
+  const [editandoId, setEditandoId] = useState(null)
+  const [editConteudo, setEditConteudo] = useState("")
 
   useEffect(() => { carregar() }, [id])
+
+  useEffect(() => {
+    const unsub = onSnapshot(
+      collection(db, "percursos", id, "comunidade"),
+      snap => {
+        const posts = snap.docs
+          .map(d => ({ id: d.id, ...d.data({ serverTimestamps: "estimate" }) }))
+          .sort((a, b) => {
+            const ta = a.criadoEm?.toDate?.() ?? new Date(0)
+            const tb = b.criadoEm?.toDate?.() ?? new Date(0)
+            return ta - tb
+          })
+        setPostsComunidade(posts)
+      },
+      err => { console.error("Comunidade onSnapshot erro:", err) }
+    )
+    return () => unsub()
+  }, [id])
 
   async function carregar() {
     setLoading(true)
     const p = await getPercurso(id)
     setPercurso(p)
-    if (p) {
-      const [ints, posts] = await Promise.all([getInteracoes(id), getPostsComunidade(id)])
-      setInteracoes(ints)
-      setPostsComunidade(posts)
-    }
+    if (p) setInteracoes(await getInteracoes(id))
     setLoading(false)
   }
 
@@ -63,17 +81,40 @@ export default function VerPercurso() {
 
   async function enviarPost(e) {
     e.preventDefault()
-    setPostErro(null); setPostSucesso(null)
-    if (!postConteudo.trim()) { setPostErro("O post não pode estar vazio."); return }
-    await criarPostComunidade(id, {
-      conteudo: postConteudo.trim(),
-      autorUid: user.uid,
-      autorNome: `${userProfile.primeiroNome} ${userProfile.apelido}`,
-      autorEmail: userProfile.email,
-    })
+    setPostErro(null)
+    const texto = postConteudo.trim()
+    if (!texto) { setPostErro("O post não pode estar vazio."); return }
     setPostConteudo("")
-    setPostSucesso("Post publicado!")
-    carregar()
+    try {
+      await criarPostComunidade(id, {
+        conteudo: texto,
+        autorUid: user.uid,
+        autorNome: `${userProfile.primeiroNome} ${userProfile.apelido}`,
+        autorEmail: userProfile.email,
+      })
+    } catch (err) {
+      console.error("Erro ao publicar post:", err)
+      setPostErro(`Erro: ${err.message}`)
+      setPostConteudo(texto)
+    }
+  }
+
+  async function apagarPost(postId) {
+    if (!window.confirm("Apagar este post?")) return
+    await eliminarPostComunidade(id, postId)
+  }
+
+  function iniciarEdicao(p) {
+    setEditandoId(p.id)
+    setEditConteudo(p.conteudo)
+  }
+
+  async function guardarEdicao(postId) {
+    const texto = editConteudo.trim()
+    if (!texto) return
+    await editarPostComunidade(id, postId, texto)
+    setEditandoId(null)
+    setEditConteudo("")
   }
 
   async function enviarInteracao(e) {
@@ -193,14 +234,43 @@ export default function VerPercurso() {
               {postsComunidade.length === 0 ? (
                 <p className="muted" style={{ fontSize: "0.88rem" }}>Ainda não há posts na comunidade. Sê o primeiro!</p>
               ) : (
-                postsComunidade.map(p => (
-                  <div className="interaction" key={p.id}>
-                    <div className="interaction-meta">
-                      {formatarData(p.criadoEm)} · <strong>{p.autorNome}</strong> ({p.autorEmail})
-                    </div>
-                    <div>{p.conteudo}</div>
-                  </div>
-                ))
+                <div className="chat-feed">
+                  {postsComunidade.map(p => {
+                    const proprio = p.autorUid === user.uid
+                    const emEdicao = editandoId === p.id
+                    return (
+                      <div key={p.id} className={`chat-msg ${proprio ? "chat-msg--own" : "chat-msg--other"}`}>
+                        {!proprio && <div className="chat-autor">{p.autorNome}</div>}
+                        {emEdicao ? (
+                          <div className="chat-edit">
+                            <textarea
+                              className="chat-edit-area"
+                              value={editConteudo}
+                              onChange={e => setEditConteudo(e.target.value)}
+                              rows={3}
+                              autoFocus
+                            />
+                            <div className="chat-edit-actions">
+                              <button className="btn btn-primary btn-sm" onClick={() => guardarEdicao(p.id)}>Guardar</button>
+                              <button className="btn btn-secondary btn-sm" onClick={() => setEditandoId(null)}>Cancelar</button>
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="chat-bubble">{p.conteudo}</div>
+                        )}
+                        <div className="chat-meta">
+                          {formatarData(p.criadoEm)}
+                          {proprio && !emEdicao && (
+                            <>
+                              <button className="chat-delete-btn" onClick={() => iniciarEdicao(p)} title="Editar post">✎</button>
+                              <button className="chat-delete-btn" onClick={() => apagarPost(p.id)} title="Apagar post">✕</button>
+                            </>
+                          )}
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
               )}
             </>
           )}
