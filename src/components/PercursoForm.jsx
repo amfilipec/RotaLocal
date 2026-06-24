@@ -1,5 +1,6 @@
 import { useState } from "react"
 import { validarPercurso, TIPOS_PERCURSO, DIFICULDADES } from "../lib/validation"
+import FotoUpload from "./FotoUpload"
 
 export default function PercursoForm({ inicial, onSubmit, submitLabel = "Guardar", onCancel }) {
   const [form, setForm] = useState({
@@ -74,8 +75,12 @@ export default function PercursoForm({ inicial, onSubmit, submitLabel = "Guardar
         </div>
 
         <div className="form-field full">
-          <label>URL da imagem (opcional)</label>
-          <input name="imagem" value={form.imagem} onChange={change} placeholder="https://..." />
+          <label>Foto (opcional)</label>
+          <FotoUpload
+            fotos={form.imagem ? [form.imagem] : []}
+            onChange={fotos => setForm(f => ({ ...f, imagem: fotos[0] ?? "" }))}
+            max={1}
+          />
         </div>
 
         <div className="form-field full" style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>

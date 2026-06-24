@@ -20,3 +20,33 @@ export function onImgError(e) {
   e.currentTarget.dataset.fallback = "1"
   e.currentTarget.src = IMAGEM_FALLBACK
 }
+
+export function comprimirImagem(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onerror = () => reject(new Error("Erro ao ler ficheiro"))
+    reader.onload = (e) => {
+      const img = new Image()
+      img.onerror = () => reject(new Error("Ficheiro inválido"))
+      img.onload = () => {
+        const MAX = 900
+        let { width, height } = img
+        if (width > MAX || height > MAX) {
+          if (width > height) { height = Math.round(height * MAX / width); width = MAX }
+          else { width = Math.round(width * MAX / height); height = MAX }
+        }
+        const canvas = document.createElement("canvas")
+        canvas.width = width
+        canvas.height = height
+        canvas.getContext("2d").drawImage(img, 0, 0, width, height)
+        let base64 = canvas.toDataURL("image/jpeg", 0.75)
+        if (base64.length > 250 * 1024) {
+          base64 = canvas.toDataURL("image/jpeg", 0.6)
+        }
+        resolve(base64)
+      }
+      img.src = e.target.result
+    }
+    reader.readAsDataURL(file)
+  })
+}

@@ -8,6 +8,8 @@ import { validarInteracao } from "../lib/validation"
 import { imagemPercurso, onImgError } from "../lib/imagens"
 import Rating from "../components/Rating"
 import MapaLocalizacao from "../components/MapaLocalizacao"
+import FotoUpload from "../components/FotoUpload"
+import Lightbox from "../components/Lightbox"
 
 function formatarData(ts) {
   if (!ts) return "—"
@@ -37,6 +39,8 @@ export default function VerPercurso() {
   const [postSucesso, setPostSucesso] = useState(null)
   const [editandoId, setEditandoId] = useState(null)
   const [editConteudo, setEditConteudo] = useState("")
+  const [fotosNovas, setFotosNovas] = useState([])
+  const [lightbox, setLightbox] = useState(null)
 
   useEffect(() => { carregar() }, [id])
 
@@ -128,9 +132,11 @@ export default function VerPercurso() {
       autorUid: user.uid,
       autorNome: `${userProfile.primeiroNome} ${userProfile.apelido}`,
       autorEmail: userProfile.email,
+      fotos: fotosNovas,
     })
     setConteudo("")
     setClassificacao(5)
+    setFotosNovas([])
     setSucesso("Avaliação enviada!")
     carregar()
   }
@@ -196,6 +202,10 @@ export default function VerPercurso() {
                     <textarea value={conteudo} onChange={e => setConteudo(e.target.value)}
                       placeholder="Conta como foi a tua experiência neste percurso..." />
                   </div>
+                  <div className="form-field">
+                    <label>Fotos (opcional, máx. 3)</label>
+                    <FotoUpload fotos={fotosNovas} onChange={setFotosNovas} />
+                  </div>
                   <button className="btn btn-primary btn-sm" type="submit" style={{ marginTop: 10 }}>Enviar</button>
                 </form>
               )}
@@ -213,6 +223,16 @@ export default function VerPercurso() {
                       <div style={{ color: "#e8893a", marginBottom: 4 }}>{estrelas(i.classificacao)}</div>
                     )}
                     <div>{i.conteudo}</div>
+                    {i.fotos?.length > 0 && (
+                      <div className="foto-upload" style={{ marginTop: 8 }}>
+                        {i.fotos.map((src, idx) => (
+                          <div key={idx} className="foto-thumb" style={{ cursor: "pointer" }}
+                            onClick={() => setLightbox({ fotos: i.fotos, indice: idx })}>
+                            <img src={src} alt={`foto ${idx + 1}`} />
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 ))
               )}
@@ -276,6 +296,13 @@ export default function VerPercurso() {
           )}
         </div>
       </div>
+      {lightbox && (
+        <Lightbox
+          fotos={lightbox.fotos}
+          indiceInicial={lightbox.indice}
+          onFechar={() => setLightbox(null)}
+        />
+      )}
     </>
   )
 }
