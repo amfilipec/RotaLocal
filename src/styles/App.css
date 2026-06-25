@@ -1400,3 +1400,53 @@ table.data tbody tr:hover {
 .lightbox-dot.active {
   background: #fff;
 }
+
+.loc-wrapper {
+  position: relative;
+}
+
+.loc-searching {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.75rem;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.loc-sugestoes {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 4px 0;
+  z-index: 100;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.10);
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.loc-sugestao {
+  padding: 8px 12px;
+  font-size: 0.85rem;
+  color: var(--ink);
+  cursor: pointer;
+  line-height: 1.4;
+}
+
+.loc-sugestao:hover {
+  background: var(--surface);
+}
+
+.loc-coords {
+  display: inline-block;
+  margin-top: 5px;
+  font-size: 0.75rem;
+  color: var(--muted);
+}

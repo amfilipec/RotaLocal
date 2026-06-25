@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useState, useRef } from "react"
 import { validarPercurso, TIPOS_PERCURSO, DIFICULDADES } from "../lib/validation"
 import FotoUpload from "./FotoUpload"
 
@@ -6,14 +6,42 @@ export default function PercursoForm({ inicial, onSubmit, submitLabel = "Guardar
   const [form, setForm] = useState({
     nome: "", descricao: "", localizacao: "", tipo: TIPOS_PERCURSO[0],
     dificuldade: DIFICULDADES[0], distancia: "", duracao: "", gratuito: true, imagem: "",
+    latitude: "", longitude: "",
     ...inicial,
   })
   const [erros, setErros] = useState({})
   const [submitting, setSubmitting] = useState(false)
+  const [sugestoes, setSugestoes] = useState([])
+  const [pesquisando, setPesquisando] = useState(false)
+  const timerRef = useRef(null)
 
   const change = (e) => {
     const { name, value, type, checked } = e.target
     setForm(f => ({ ...f, [name]: type === "checkbox" ? checked : value }))
+  }
+
+  function handleLocalizacao(e) {
+    const val = e.target.value
+    setForm(f => ({ ...f, localizacao: val, latitude: "", longitude: "" }))
+    setSugestoes([])
+    clearTimeout(timerRef.current)
+    if (val.trim().length < 3) { setPesquisando(false); return }
+    setPesquisando(true)
+    timerRef.current = setTimeout(async () => {
+      try {
+        const res = await fetch(
+          `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(val)}&format=json&limit=5`,
+          { headers: { "Accept-Language": "pt" } }
+        )
+        setSugestoes(await res.json())
+      } catch { /* silencioso */ }
+      finally { setPesquisando(false) }
+    }, 500)
+  }
+
+  function selecionarSugestao(s) {
+    setForm(f => ({ ...f, localizacao: s.display_name, latitude: s.lat, longitude: s.lon }))
+    setSugestoes([])
   }
 
   async function handleSubmit(e) {
@@ -43,7 +71,32 @@ export default function PercursoForm({ inicial, onSubmit, submitLabel = "Guardar
 
         <div className="form-field">
           <label>Localização (partida) *</label>
-          <input name="localizacao" className={erros.localizacao ? "error" : ""} value={form.localizacao} onChange={change} placeholder="Cidade / região" />
+          <div className="loc-wrapper">
+            <input
+              name="localizacao"
+              className={erros.localizacao ? "error" : ""}
+              value={form.localizacao}
+              onChange={handleLocalizacao}
+              onBlur={() => setTimeout(() => setSugestoes([]), 200)}
+              placeholder="Pesquisa uma localização…"
+              autoComplete="off"
+            />
+            {pesquisando && <span className="loc-searching">A pesquisar…</span>}
+            {sugestoes.length > 0 && (
+              <ul className="loc-sugestoes">
+                {sugestoes.map((s, i) => (
+                  <li key={i} className="loc-sugestao" onMouseDown={() => selecionarSugestao(s)}>
+                    {s.display_name}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+          {form.latitude && form.longitude && (
+            <span className="loc-coords">
+              📍 {parseFloat(form.latitude).toFixed(5)}, {parseFloat(form.longitude).toFixed(5)}
+            </span>
+          )}
           {erros.localizacao && <span className="field-error">{erros.localizacao}</span>}
         </div>
 

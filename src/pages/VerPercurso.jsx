@@ -172,7 +172,7 @@ export default function VerPercurso() {
           <div className="detail-prop"><span>Gratuito</span><strong>{percurso.gratuito ? "Sim" : "Não"}</strong></div>
           <div className="detail-prop"><span>Publicado em</span><strong>{formatarData(percurso.criadoEm)}</strong></div>
           <div className="detail-prop"><span>Autor</span><strong>{percurso.autorNome} ({percurso.autorEmail})</strong></div>
-          <MapaLocalizacao localizacao={percurso.localizacao} />
+          <MapaLocalizacao localizacao={percurso.localizacao} latitude={percurso.latitude} longitude={percurso.longitude} />
         </div>
 
         <div className="card">
